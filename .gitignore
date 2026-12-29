@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.github/modernize/
+articles/
+test_article.md
+run.log
+local_check.py
+local_check.log
+test_gemini.py
+probe.py

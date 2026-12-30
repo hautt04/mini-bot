@@ -3,6 +3,7 @@ from unittest.mock import MagicMock
 
 import httpx2
 
+import ask
 import scraper
 import uploader
 from scraper import Article, html_to_markdown, make_slug
@@ -104,3 +105,10 @@ def test_dropped_connection_is_retried(monkeypatch):
 
 def test_every_section_carries_the_url():
     assert uploader.upload_text(article()).count("Article URL: https://x/1-a") == 1
+
+
+def test_inline_links_become_article_url_lines():
+    url = "https://support.optisigns.com/hc/en-us/articles/1-Pair"
+    assert ask.with_citations(f"See [Pair]({url}).").endswith(f"\n\nArticle URL: {url}")
+    assert ask.with_citations(f"Article URL: {url}") == f"Article URL: {url}"
+    assert ask.with_citations("Not in the docs.") == "Not in the docs."

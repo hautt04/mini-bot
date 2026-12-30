@@ -10,6 +10,8 @@ from markdownify import markdownify
 
 API_URL = "https://support.optisigns.com/api/v2/help_center/en-us/articles.json"
 
+HEADINGS = ["h1", "h2", "h3", "h4", "h5", "h6"]
+
 
 @dataclass
 class Article:
@@ -39,6 +41,10 @@ def make_slug(html_url: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", tail).strip("-")
 
 
+def is_blank(tag) -> bool:
+    return not tag.get_text(strip=True) and not tag.find("img")
+
+
 def html_to_markdown(html: str) -> str:
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(["script", "style", "nav", "noscript"]):
@@ -60,7 +66,19 @@ def html_to_markdown(html: str) -> str:
             block.extend(list(cell.contents))
             quote.append(block)
         table.replace_with(quote)
-    text = markdownify(str(soup), heading_style="ATX", bullets="-")
+    for tag in soup(["a", "tr"]):
+        if is_blank(tag):
+            tag.decompose()
+    for heading in soup(HEADINGS):
+        if not heading.get_text(strip=True):
+            heading.name = "p"  # no text: keep only the image, if there is one
+    text = markdownify(
+        str(soup),
+        heading_style="ATX",
+        bullets="-",
+        keep_inline_images_in=["td", "th", *HEADINGS],
+        table_infer_header=True,
+    )
     text = text.replace("\u00a0", " ")
     text = "\n".join(line.rstrip() for line in text.splitlines())
     return re.sub(r"\n{3,}", "\n\n", text).strip()

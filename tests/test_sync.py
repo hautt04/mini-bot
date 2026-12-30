@@ -62,6 +62,17 @@ def test_note_boxes_become_quotes_but_data_tables_stay():
     assert "| 1 | 2 |" in html_to_markdown(data)
 
 
+def test_images_survive_and_empty_elements_are_dropped():
+    md = html_to_markdown(
+        '<h2></h2><h3><img src="/a.png" alt="A"/></h3><p>x<a href="/empty"></a></p>'
+        "<table><tr><td>Old</td><td>New</td></tr><tr><td></td><td></td></tr>"
+        '<tr><td><img src="/b.png" alt="B"/></td><td>2</td></tr></table>'
+    )
+    assert "#" not in md and "[](" not in md
+    assert "![A](/a.png)" in md
+    assert "| Old | New |\n| --- | --- |\n| ![B](/b.png) | 2 |" in md
+
+
 def test_slug():
     assert make_slug("https://x/articles/12-How-to-Use-It%3F") == "12-how-to-use-it"
 

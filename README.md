@@ -49,4 +49,7 @@ GitHub Actions builds the image and runs it every day at 01:17 UTC.
 
 ## Sample answer
 
-![Assistant answering a sample question](docs/answer.png)
+The AI Studio chat has no File Search option in its Tools panel, so it cannot use a store filled through
+the API. `ask.py` sends the same system prompt to Gemini with the store attached:
+
+![Assistant answering a sample question with a cited article URL](docs/answer.png)

@@ -1,0 +1,28 @@
+name: daily-sync
+on:
+  schedule:
+    - cron: "17 1 * * *" # 08:17 in Vietnam (cron is UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: daily-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t main.py .
+      - name: Run once
+        shell: bash # enables pipefail, so a failed job is reported
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: docker run --rm -e API_KEY main.py | tee run.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-log
+          path: run.log

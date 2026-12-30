@@ -33,8 +33,8 @@ Tests: `pip install -r requirements-dev.txt && pytest`.
 
 ## How it works
 
-- **Scrape:** Zendesk API → HTML cleanup → `articles/<id>-<slug>.md`. Headings, code blocks and
-  relative links are kept.
+- **Scrape:** Zendesk API → HTML cleanup → `articles/<id>-<slug>.md`. Headings, code blocks,
+  images and relative links are kept. See [`samples/`](samples) for three results.
 - **Delta:** each remote document stores its article id and a SHA-256 hash as metadata, so a fresh
   container needs no local state. A new version is uploaded before the old one is deleted.
 - **Chunking:** 400 tokens with a 40-token overlap, roughly one how-to section per chunk. The article
